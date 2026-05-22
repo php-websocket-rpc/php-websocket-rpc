@@ -96,12 +96,11 @@ describe('parsePhpFile', () => {
     });
 
     it('should handle a file with no contracts gracefully', () => {
-        const path = resolve(repoRoot(), 'examples', 'server.php');
+        const path = resolve(repoRoot(), 'examples', 'auth_server.php');
         const { contracts, enums } = parsePhpFile(path);
-        // server.php has no interfaces/enums but has domain exception classes
+        // auth_server.php has no interfaces/enums
         expect(contracts).toHaveLength(0);
         expect(enums).toHaveLength(0);
-        // May have classes (e.g., domain exception classes)
         // Just verify it doesn't crash
     });
 
