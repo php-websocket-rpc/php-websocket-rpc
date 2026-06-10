@@ -20,7 +20,8 @@ use Amp\Log\StreamHandler;
 use Amp\Socket\InternetAddress;
 use Monolog\Logger;
 use Monolog\Processor\PsrLogMessageProcessor;
-use PhpWebsocketRpc\RpcServer\Server\RpcServer;
+use PhpWebsocketRpc\RpcServer\Adapter\AmpWebSocketServerAdapter;
+use PhpWebsocketRpc\RpcServer\Server\RpcServerBuilder;
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/contract_math_service.php';
@@ -41,29 +42,21 @@ $router = new Router($httpServer, $logger, $errorHandler);
 
 // ─── Create RPC Server ─────────────────────────────────────────
 
-$server = RpcServer::attach($httpServer, $router, '/rpc', $logger);
-
-// ─── Register Contract Services ────────────────────────────────
-
-// 1. Call/Response + Notification
-$math = new MathServiceImpl();
-$server->registerService(MathService::class, $math);
-
-// 2. Streaming (Iterator return)
-$server->registerService(NumberStreamService::class, new NumberStreamServiceImpl());
-
-// 3. Subscription (callable parameter via #[RpcSubscribe])
 $events = new EventServiceImpl();
-$server->registerService(EventService::class, $events);
 
-// 4. Subscribe + Publish (chat via #[RpcSubscribe] + #[RpcPublish])
-$chat = new ChatServiceImpl();
-$server->registerService(ChatService::class, $chat);
+$server = (new RpcServerBuilder())
+    ->withLogger($logger)
+    ->registerService(MathService::class, new MathServiceImpl())
+    ->registerService(NumberStreamService::class, new NumberStreamServiceImpl())
+    ->registerService(EventService::class, $events)
+    ->registerService(ChatService::class, new ChatServiceImpl())
+    ->build();
+
+AmpWebSocketServerAdapter::attach($httpServer, $router, '/rpc', $server);
 
 // ─── Start Server ──────────────────────────────────────────────
 
 $httpServer->start($router, $errorHandler);
-$server->start();
 
 echo "✓ Contract RPC server running on ws://127.0.0.1:9502/rpc\n";
 echo "  Registered services:\n";

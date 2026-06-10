@@ -33,8 +33,8 @@ final readonly class StaticTokenAuthenticationProvider implements Authentication
             subject: $token->subject,
             audience: $token->audience,
             expiresAt: \time() + 60,
-            issuedAt: \time(),
             notBefore: \time(),
+            issuedAt: \time(),
         );
     }
 }

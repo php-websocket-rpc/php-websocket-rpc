@@ -24,9 +24,10 @@ use Amp\Socket\InternetAddress;
 use Monolog\Logger;
 use Monolog\Processor\PsrLogMessageProcessor;
 use PhpWebsocketRpc\Rpc\Auth\User;
+use PhpWebsocketRpc\RpcServer\Adapter\AmpWebSocketServerAdapter;
 use PhpWebsocketRpc\RpcServer\Auth\InMemoryUserProvider;
 use PhpWebsocketRpc\RpcServer\Auth\StaticTokenAuthenticationProvider;
-use PhpWebsocketRpc\RpcServer\Server\RpcServer;
+use PhpWebsocketRpc\RpcServer\Server\RpcServerBuilder;
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/auth_contract.php';
@@ -47,32 +48,23 @@ $router = new Router($httpServer, $logger, $errorHandler);
 
 // ─── Create RPC Server ─────────────────────────────────────────
 
-$server = RpcServer::attach($httpServer, $router, '/rpc', $logger);
+$server = (new RpcServerBuilder())
+    ->withLogger($logger)
+    ->useAuthentication(
+        new StaticTokenAuthenticationProvider('tok-admin', 'bob'),
+        new InMemoryUserProvider([
+            'bob' => new User('bob', ['admin']),
+        ]),
+    )
+    ->registerService(SecureDataService::class, new SecureDataServiceImpl())
+    ->registerService(MixedAccessService::class, new MixedAccessServiceImpl())
+    ->build();
 
-// ─── Set up Authentication ─────────────────────────────────────
-//
-// Uses StaticTokenAuthenticationProvider for simple token validation
-// and InMemoryUserProvider to resolve users from the token's subject.
-//
-// Tokens:     subject       roles
-// 'tok-admin' => 'bob'      => ['admin']
-
-$server->useAuthentication(
-    new StaticTokenAuthenticationProvider('tok-admin', 'bob'),
-    new InMemoryUserProvider([
-        'bob' => new User('bob', ['admin']),
-    ]),
-);
-
-// ─── Register Protected Services ───────────────────────────────
-
-$server->registerService(SecureDataService::class, new SecureDataServiceImpl());
-$server->registerService(MixedAccessService::class, new MixedAccessServiceImpl());
+AmpWebSocketServerAdapter::attach($httpServer, $router, '/rpc', $server);
 
 // ─── Start Server ──────────────────────────────────────────────
 
 $httpServer->start($router, $errorHandler);
-$server->start();
 
 echo "✓ Auth RPC server running on ws://127.0.0.1:9503/rpc\n";
 echo "  Token: tok-admin (admin role)\n";

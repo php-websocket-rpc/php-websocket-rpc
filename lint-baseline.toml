@@ -52,13 +52,13 @@ count = 1
 file = "src/Rpc/Payload/Payload.php"
 code = "no-else-clause"
 message = "Avoid `else` clauses."
-count = 4
+count = 2
 
 [[issues]]
-file = "src/Rpc/Payload/Payload.php"
-code = "no-else-clause"
-message = "Avoid `elseif` clauses."
-count = 4
+file = "src/Rpc/Transport/Amp/TlsInfo.php"
+code = "too-many-methods"
+message = "Class has too many methods."
+count = 1
 
 [[issues]]
 file = "src/RpcClient/Client/ContractProxyFactory.php"
@@ -134,18 +134,6 @@ count = 1
 
 [[issues]]
 file = "src/RpcServer/Server/ClientSession.php"
-code = "no-empty-catch-clause"
-message = "Do not use empty `catch` blocks."
-count = 1
-
-[[issues]]
-file = "src/RpcServer/Server/ClientSession.php"
-code = "prefer-arrow-function"
-message = "This closure can be simplified to a more concise arrow function."
-count = 1
-
-[[issues]]
-file = "src/RpcServer/Server/ClientSession.php"
 code = "too-many-methods"
 message = "Class has too many methods."
 count = 1
@@ -178,60 +166,6 @@ count = 1
 file = "src/RpcServer/Server/ContractRegistry.php"
 code = "no-empty-catch-clause"
 message = "Do not use empty `catch` blocks."
-count = 1
-
-[[issues]]
-file = "src/RpcServer/Server/RpcServer.php"
-code = "assert-description"
-message = "Missing description in assert function."
-count = 1
-
-[[issues]]
-file = "src/RpcServer/Server/RpcServer.php"
-code = "cyclomatic-complexity"
-message = "Class has high complexity."
-count = 1
-
-[[issues]]
-file = "src/RpcServer/Server/RpcServer.php"
-code = "kan-defect"
-message = "Class has a high kan defect score."
-count = 1
-
-[[issues]]
-file = "src/RpcServer/Server/RpcServer.php"
-code = "no-else-clause"
-message = "Avoid `else` clauses."
-count = 1
-
-[[issues]]
-file = "src/RpcServer/Server/RpcServer.php"
-code = "no-empty-catch-clause"
-message = "Do not use empty `catch` blocks."
-count = 1
-
-[[issues]]
-file = "src/RpcServer/Server/RpcServer.php"
-code = "prefer-arrow-function"
-message = "This closure can be simplified to a more concise arrow function."
-count = 1
-
-[[issues]]
-file = "src/RpcServer/Server/RpcServer.php"
-code = "prefer-first-class-callable"
-message = "Use first-class callable syntax `...` instead of a closure."
-count = 1
-
-[[issues]]
-file = "src/RpcServer/Server/RpcServer.php"
-code = "too-many-methods"
-message = "Class has too many methods."
-count = 1
-
-[[issues]]
-file = "src/RpcServer/Server/RpcServer.php"
-code = "too-many-properties"
-message = "Class has too many properties."
 count = 1
 
 [[issues]]
