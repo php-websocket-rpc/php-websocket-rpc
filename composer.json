@@ -1,7 +1,6 @@
 {
     "name": "php-websocket-rpc/php-websocket-rpc",
     "description": "Monorepo for PHP RPC over WebSocket — packages: rpc, rpc-client, rpc-server",
-    "type": "project",
     "license": "MIT",
     "authors": [
         {
@@ -9,17 +8,24 @@
             "email": "pras@tuta.io"
         }
     ],
+    "type": "project",
     "require": {
         "amphp/amp": "^3",
         "amphp/http-server": "^3",
         "amphp/http-server-router": "^2",
+        "amphp/log": "^2",
+        "amphp/websocket": "^2",
         "amphp/websocket-client": "^2",
         "amphp/websocket-server": "^4",
         "ext-msgpack": "*",
-        "php": ">=8.5",
-        "psr/log": "^3",
         "friendsofphp/proxy-manager-lts": "^1.0",
-        "amphp/log": "^2"
+        "php": ">=8.5",
+        "psr/log": "^3"
+    },
+    "require-dev": {
+        "carthage-software/mago": "^1.28",
+        "monorepo-php/monorepo": "^12.7",
+        "phpunit/phpunit": "^11"
     },
     "autoload": {
         "psr-4": {
@@ -28,11 +34,6 @@
             "PhpWebsocketRpc\\Rpc\\": "src/Rpc/"
         }
     },
-    "require-dev": {
-        "monorepo-php/monorepo": "^12.7",
-        "phpunit/phpunit": "^11",
-        "carthage-software/mago": "^1.28"
-    },
     "autoload-dev": {
         "psr-4": {
             "PhpWebsocketRpc\\RpcClient\\Tests\\": "src/RpcClient/Tests/",
@@ -40,14 +41,14 @@
             "PhpWebsocketRpc\\Rpc\\Tests\\": "src/Rpc/Tests/"
         }
     },
-    "replace": {
-        "php-websocket-rpc/rpc": "self.version",
-        "php-websocket-rpc/rpc-client": "self.version",
-        "php-websocket-rpc/rpc-server": "self.version"
-    },
     "scripts": {
         "lint": "vendor/bin/mago lint --baseline lint-baseline.toml src/",
         "format": "vendor/bin/mago format src/",
         "format:check": "vendor/bin/mago format --check src/"
+    },
+    "replace": {
+        "php-websocket-rpc/rpc": "0.1.0",
+        "php-websocket-rpc/rpc-client": "0.1.0",
+        "php-websocket-rpc/rpc-server": "0.1.0"
     }
 }
