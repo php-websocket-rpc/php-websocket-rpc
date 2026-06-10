@@ -23,7 +23,9 @@ use Amp\Log\StreamHandler;
 use Amp\Socket\InternetAddress;
 use Monolog\Logger;
 use Monolog\Processor\PsrLogMessageProcessor;
-use PhpWebsocketRpc\RpcServer\Auth\BasicAuthenticationProvider;
+use PhpWebsocketRpc\Rpc\Auth\User;
+use PhpWebsocketRpc\RpcServer\Auth\InMemoryUserProvider;
+use PhpWebsocketRpc\RpcServer\Auth\StaticTokenAuthenticationProvider;
 use PhpWebsocketRpc\RpcServer\Server\RpcServer;
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -49,14 +51,18 @@ $server = RpcServer::attach($httpServer, $router, '/rpc', $logger);
 
 // ─── Set up Authentication ─────────────────────────────────────
 //
-// Tokens:     id            roles
-// 'tok-alice' => 'alice'    => ['customer']
+// Uses StaticTokenAuthenticationProvider for simple token validation
+// and InMemoryUserProvider to resolve users from the token's subject.
+//
+// Tokens:     subject       roles
 // 'tok-admin' => 'bob'      => ['admin']
 
-$server->useAuthentication(new BasicAuthenticationProvider([
-    'tok-alice' => ['id' => 'alice', 'roles' => ['customer']],
-    'tok-admin' => ['id' => 'bob', 'roles' => ['admin']],
-]));
+$server->useAuthentication(
+    new StaticTokenAuthenticationProvider('tok-admin', 'bob'),
+    new InMemoryUserProvider([
+        'bob' => new User('bob', ['admin']),
+    ]),
+);
 
 // ─── Register Protected Services ───────────────────────────────
 
@@ -69,9 +75,7 @@ $httpServer->start($router, $errorHandler);
 $server->start();
 
 echo "✓ Auth RPC server running on ws://127.0.0.1:9503/rpc\n";
-echo "  Tokens:\n";
-echo "    - tok-alice  (roles: customer)\n";
-echo "    - tok-admin  (roles: admin)\n";
+echo "  Token: tok-admin (admin role)\n";
 echo "  Protected services:\n";
 echo "    - SecureDataService      (all methods: #[NeedAuthorization] on class)\n";
 echo "    - MixedAccessService     (getPublicInfo: public | getProfile: auth | adminOnly: admin)\n\n";

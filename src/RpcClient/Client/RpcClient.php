@@ -16,10 +16,9 @@ use PhpWebsocketRpc\Rpc\Payload\Payload;
 use PhpWebsocketRpc\Rpc\Payload\RpcResponse;
 use PhpWebsocketRpc\Rpc\Payload\StreamClose;
 use PhpWebsocketRpc\Rpc\Stream\StreamSubscribable;
-
+use PhpWebsocketRpc\Rpc\Transport\FramedConnection;
 use PhpWebsocketRpc\RpcClient\Middleware\ClientMiddlewareInterface;
 use PhpWebsocketRpc\RpcClient\Stream\Subscription;
-use PhpWebsocketRpc\Rpc\Transport\FramedConnection;
 
 use function Amp\Websocket\Client\connect as wsConnect;
 
@@ -147,7 +146,9 @@ final class RpcClient
 
     public function use(ClientMiddlewareInterface $middleware): void
     {
-        $this->middlewarePipeline->use(static function (Payload $payload, callable $next) use ($middleware): \Amp\Future {
+        $this->middlewarePipeline->use(static function (Payload $payload, callable $next) use (
+            $middleware,
+        ): \Amp\Future {
             return $middleware->handle($payload, $next);
         });
     }

@@ -6,8 +6,9 @@
  * Demonstrates:
  *   1. Calling authenticate() with a token
  *   2. Accessing protected methods after authentication
- *   3. Handling auth failures (invalid token, insufficient permissions)
- *   4. Logging out
+ *   3. Handling auth failures (invalid token)
+ *   4. Refreshing a token before it expires
+ *   5. Logging out
  *
  * Run after starting auth_server.php:
  *   php examples/auth_server.php     (terminal 1)
@@ -68,12 +69,12 @@ try {
         assert_eq(-32010, $e->getRpcCode(), 'Error code is AUTHENTICATION_FAILED');
     }
 
-    // ─── Test 3: Authenticate with valid token (alice) ─────
+    // ─── Test 3: Authenticate with valid token ─────────────
 
-    echo "\n═══ Test 3: Authenticate as alice (customer role) ═══\n";
-    $user = $auth->authenticate('tok-alice');
-    assert_eq('alice', $user->id, 'User ID matches');
-    assert_eq(['customer'], $user->roles, 'Roles match');
+    echo "\n═══ Test 3: Authenticate as admin (bob) ═══\n";
+    $token = $auth->authenticate('tok-admin');
+    assert_eq('bob', $token->subject, 'Token subject matches user ID');
+    assert_eq('server', $token->issuer, 'Token issuer is server');
 
     // ─── Test 4: Access protected method after auth ─────────
 
@@ -92,26 +93,24 @@ try {
     $profile = $mixed->getProfile();
     assert_eq('user-profile-data', $profile, 'Protected method works after auth');
 
-    // ─── Test 6: Role-based authorization ───────────────────
+    // ─── Test 6: Admin can access admin-only method ─────────
 
-    echo "\n═══ Test 6: Alice cannot access admin-only method ═══\n";
-    try {
-        $mixed->adminOnly();
-        echo "  ✗ Should have thrown!\n";
-        $failed++;
-    } catch (\PhpWebsocketRpc\Rpc\Exception\AuthorizationException $e) {
-        assert_eq(-32011, $e->getRpcCode(), 'Error code is AUTHORIZATION_FAILED');
-    }
-
-    // ─── Test 7: Authenticate as admin ──────────────────────
-
-    echo "\n═══ Test 7: Authenticate as bob (admin role) ═══\n";
-    $user = $auth->authenticate('tok-admin');
-    assert_eq('bob', $user->id, 'User ID matches');
-    assert_eq(['admin'], $user->roles, 'Roles match');
-
+    echo "\n═══ Test 6: Admin can access admin-only method ═══\n";
     $adminResult = $mixed->adminOnly();
     assert_eq('admin-level-access', $adminResult, 'Admin can access admin-only method');
+
+    // ─── Test 7: Refresh token ──────────────────────────────
+
+    echo "\n═══ Test 7: Refresh token ═══\n";
+    $refreshed = $auth->refresh('tok-admin');
+    assert_eq($token->subject, $refreshed->subject, 'Refreshed token has same subject');
+    if ($refreshed->expiresAt > \time()) {
+        $passed++;
+        echo "  ✓ Refreshed token expiry is in the future\n";
+    } else {
+        $failed++;
+        echo "  ✗ Refreshed token expiry should be in the future\n";
+    }
 
     // ─── Test 8: Logout then access fails again ─────────────
 

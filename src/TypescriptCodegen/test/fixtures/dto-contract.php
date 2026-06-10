@@ -12,8 +12,8 @@ class Message
     public string $text;
     public int $timestamp;
     public ?string $attachmentUrl = null;
-    protected string $secret;       // should be skipped
-    private int $internal;           // should be skipped
+    protected string $secret; // should be skipped
+    private int $internal; // should be skipped
     public static string $meta = ''; // should be skipped
 }
 

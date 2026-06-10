@@ -28,3 +28,6 @@ composer.lock
 
 # Logs
 *.log
+
+# AI
+.antigravitycli/

@@ -62,10 +62,10 @@ $result = $math->add(10, 5);    // 15
 ### Quick Setup
 
 ```php
-use PhpWebsocketRpc\RpcServer\Auth\BasicAuthenticationProvider;
+use PhpWebsocketRpc\RpcServer\Auth\StaticTokenAuthenticationProvider;
 
 // 1. Configure authentication provider
-$server->useAuthentication(new BasicAuthenticationProvider([
+$server->useAuthentication(new StaticTokenAuthenticationProvider([
     'tok-alice' => ['id' => 'alice', 'roles' => ['customer']],
     'tok-admin' => ['id' => 'bob',  'roles' => ['admin']],
 ]));

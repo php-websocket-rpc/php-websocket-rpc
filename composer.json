@@ -18,7 +18,8 @@
         "ext-msgpack": "*",
         "php": ">=8.5",
         "psr/log": "^3",
-        "friendsofphp/proxy-manager-lts": "^1.0"
+        "friendsofphp/proxy-manager-lts": "^1.0",
+        "amphp/log": "^2"
     },
     "autoload": {
         "psr-4": {
@@ -28,7 +29,6 @@
         }
     },
     "require-dev": {
-        "amphp/log": "^2",
         "monorepo-php/monorepo": "^12.7",
         "phpunit/phpunit": "^11",
         "carthage-software/mago": "^1.28"

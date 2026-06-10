@@ -154,12 +154,14 @@ final class ClientSession
                 exceptionClass: $e::class,
             );
             $this->logger?->error($e->getMessage(), ['error' => $error->toArray()]);
-            $this->sendError(
-                $payload->id,
-                $error,
-            );
+            $this->sendError($payload->id, $error);
         } catch (\Throwable $e) {
-            $this->logger?->emergency($e->getMessage(), ['exception' => $e::class, 'file' => $e->getFile(), 'line' => $e->getLine(), 'stacktrace' => $e->getTrace()]);
+            $this->logger?->emergency($e->getMessage(), [
+                'exception' => $e::class,
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'stacktrace' => $e->getTrace(),
+            ]);
             $this->sendError(
                 $payload->id,
                 new Error(

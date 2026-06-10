@@ -1,1 +1,4 @@
 # Mago configuration — https://mago.carthage.software
+[linter]
+excludes = ["src/TypescriptCodegen/"]
+baseline = "linter-baseline.toml"

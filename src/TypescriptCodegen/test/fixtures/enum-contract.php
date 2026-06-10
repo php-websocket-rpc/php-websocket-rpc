@@ -26,8 +26,12 @@ enum Unit
 interface ConfigService
 {
     public function setStatus(Status $status): void;
+
     public function getStatus(): Status;
+
     public function setPriority(Priority $priority): void;
+
     public function getPriorities(): array;
+
     public function setUnit(Unit $unit): void;
 }
